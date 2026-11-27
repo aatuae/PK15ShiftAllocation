@@ -62,8 +62,7 @@
     align-items: center;
     justify-content: space-between;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 100;
   }
 
@@ -79,6 +78,25 @@
     flex-direction: column;
     gap: 3px;
   }
+
+  /* v98.1 compact header: short bar, CREATED BY card pinned top-right */
+  .controls-bar { padding: 6px 12px; gap: 6px 10px; justify-content: flex-start; position: relative; }
+  .controls-bar > .controls-group:first-child { width: 100% !important; padding-right: 228px; box-sizing: border-box; }
+  .controls-bar > .controls-group { width: auto !important; gap: 5px 8px; justify-content: flex-start !important; }
+  .controls-bar .control-item { gap: 1px; }
+  .controls-bar .control-item label { font-size: 9.5px; letter-spacing: 0.3px; }
+  .controls-bar input, .controls-bar select, .controls-bar button { padding: 4px 8px; font-size: 12px; }
+  .controls-bar select, .controls-bar input[type="text"] { min-width: 110px; }
+  .controls-bar #shiftSelect { max-width: 230px; }
+  .controls-bar #sheetSelect { max-width: 180px; }
+  .controls-bar input[type="file"] { max-width: 140px !important; }
+  .controls-bar #sheetSelect { max-width: 75px !important; min-width: 0 !important; width: 75px; padding: 4px 4px; }
+  .controls-bar #shiftSelect { max-width: 150px !important; min-width: 0 !important; }
+  .controls-bar input[type="file"] { max-width: 95px !important; }
+  .controls-bar #datePicker { min-width: 0 !important; width: 118px; }
+  .controls-bar > .controls-group:last-child { width: 100% !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 5px !important; }
+  .controls-bar > .controls-group:last-child button { padding: 3px 7px; font-size: 11px; border-radius: 4px; white-space: nowrap; flex: 0 0 auto; }
+  .controls-bar .controls-group > div[style*="margin-left:auto"] { position: absolute; top: 6px; right: 12px; margin: 0 !important; padding: 3px 8px !important; gap: 6px !important; }
 
   .control-item label {
     font-size: 11px;
@@ -737,6 +755,8 @@
     font-weight: 700;
     text-align: left;
   }
+  /* v98.1: JSB Area / Date / Shift Timings / Team Leader / Staff count = 12px */
+  table.jsb-meta-table th, table.jsb-meta-table td { font-size: 12px !important; }
   .jsb-list {
     margin: 0;
     padding-left: 16px;
@@ -1378,6 +1398,12 @@
     .pos-sheet .pos-t tr:hover .pos-n { display: inline !important; }
   }
 
+  /* v98.1: Signature sheet on 2+ pages -> exactly 35 taller rows per page */
+  .jsb-sign-page.sign-two-page #jsb_sign_table tbody tr { height: 7.2mm; }
+  @media print {
+    .jsb-sign-page.sign-two-page #jsb_sign_table tbody tr { height: 7.2mm !important; }
+    .jsb-sign-page.sign-two-page #jsb_sign_table tbody tr:nth-child(35n):not(:last-child) { break-after: page !important; page-break-after: always !important; }
+  }
   /* ===== v98.1: SIGNATURE SHEET — 11px text, flows onto 2nd page when staff are many ===== */
   #jsb_sign_table tbody td, #jsb_sign_table tbody .name-text, #jsb_sign_table tbody .editable-cell,
   #jsb_sign_table tr.aa-highlight-row td, #jsb_sign_table tr.aa-highlight-row .name-text, #jsb_sign_table tr.aa-highlight-row .editable-cell { font-size: 11px !important; }
@@ -1458,7 +1484,7 @@
     </div>
 
     <div class="controls-group" style="width:100%;">
-      <button type="button" class="btn-secondary" id="btnFilterAreas">⚙️ Filter Areas (13)</button>
+      <button type="button" class="btn-secondary" id="btnFilterAreas">⚙️ Filter Areas (21)</button>
       <button type="button" class="btn-secondary" style="background:#7c3aed;" onclick="openTopicsModal()">📝 Update Weekly/Monthly Topics</button>
       <button type="button" class="btn-secondary" style="background:#b45309;" onclick="openPageLayoutModal()">📐 Page Layout</button>
       <button type="button" class="btn-success" style="background:#0d9488;" onclick="exportToExcel()" title="Export Allocation Sheet only to Excel">📊 Export Allocation (Excel)</button>
@@ -1481,10 +1507,11 @@
         <span>📟 Auto PDA Stand By</span>
       </label>
       <button type="button" class="mini-btn" style="padding:4px 8px; font-size:11px; background:#dbeafe; border-color:#3b82f6;" onclick="openPdaDirectoryModal()">📟 Manage PDA List (25)</button>
-      <button type="button" class="mini-btn" style="padding:4px 8px; font-size:11px;" onclick="addBlankRow('cmt1_body')">+ Add CMT-1</button>
-      <button type="button" class="mini-btn" style="padding:4px 8px; font-size:11px;" onclick="addBlankRow('cmt2_body')">+ Add CMT-2</button>
-      <button type="button" class="mini-btn" style="padding:4px 8px; font-size:11px;" onclick="addBlankRow('cto_body')">+ Add CTO</button>
-      <button type="button" class="mini-btn" style="padding:4px 8px; font-size:11px;" onclick="addBlankRow('shortage_body')">+ Add Shortage</button>
+      <button type="button" class="mini-btn pos-fix-btn" data-fixkey="eo_pk15" style="padding:4px 8px; font-size:11px; background:#fef3c7; border-color:#f59e0b;" onclick="openPosFixModal('eo_pk15')">📌 Fix LineUp Driver PK15 (<span class="pos-fix-count">0</span>)</button>
+      <button type="button" class="mini-btn pos-fix-btn" data-fixkey="eo_esa" style="padding:4px 8px; font-size:11px; background:#fef3c7; border-color:#f59e0b;" onclick="openPosFixModal('eo_esa')">📌 Fix LineUp Driver ESA (<span class="pos-fix-count">0</span>)</button>
+      <button type="button" class="mini-btn pos-fix-btn" data-fixkey="shift" style="padding:4px 8px; font-size:11px; background:#fef3c7; border-color:#f59e0b;" onclick="openPosFixModal('shift')">📌 Fix Shifting Driver (<span class="pos-fix-count">0</span>)</button>
+      <button type="button" class="mini-btn pos-fix-btn" data-fixkey="dwn_pk15" style="padding:4px 8px; font-size:11px; background:#fef3c7; border-color:#f59e0b;" onclick="openPosFixModal('dwn_pk15')">📌 Fix Loader DWN PK15 (<span class="pos-fix-count">0</span>)</button>
+      <button type="button" class="mini-btn pos-fix-btn" data-fixkey="dwn_esa" style="padding:4px 8px; font-size:11px; background:#fef3c7; border-color:#f59e0b;" onclick="openPosFixModal('dwn_esa')">📌 Fix Loader DWN ESA (<span class="pos-fix-count">0</span>)</button>
       <button type="button" class="mini-btn mini-btn-shortage" style="padding:4px 8px; font-size:11px; font-weight:700;" onclick="clearSavedForCurrentDateShift()" title="Reset saved edits for this Date and Shift and regenerate fresh from the roster">🗑️ Reset Saved Edits (This Date/Shift)</button>
     </div>
   </div>
@@ -2209,7 +2236,7 @@
       localStorage.setItem('pk15_selected_areas', JSON.stringify(selectedAreas));
       localStorage.setItem('pk15_v97_6_default_areas_migrated', '1');
     } else if (Array.isArray(savedAreas) && savedAreas.length > 0) {
-      selectedAreas = savedAreas;
+      selectedAreas = Array.from(new Set([...DEFAULT_AREAS, ...savedAreas]));
     }
     const savedFixedCto = JSON.parse(localStorage.getItem('pk15_fixed_cto_ids') || 'null');
     if (Array.isArray(savedFixedCto)) {
@@ -2632,7 +2659,7 @@
         if (Array.isArray(data.fixedCtoIds)) fixedCtoIds = data.fixedCtoIds;
         if (typeof data.enableCycleShuffle === 'boolean') enableCycleShuffle = data.enableCycleShuffle;
         if (data.cycleHistoryByEmp && typeof data.cycleHistoryByEmp === 'object') cycleHistoryByEmp = data.cycleHistoryByEmp;
-        if (Array.isArray(data.selectedAreas)) selectedAreas = data.selectedAreas;
+        if (Array.isArray(data.selectedAreas)) selectedAreas = Array.from(new Set([...DEFAULT_AREAS, ...data.selectedAreas]));
         saveCycleRulesStorage();
         openCtoCycleModal();
         generateSheet();
@@ -5289,10 +5316,14 @@
     ldrItems.forEach(function(p) { addSignRow(p.empId, p.displayName, 'LDR'); });
 
     // Fill remaining space at the bottom of the full A4 signature sheet with blank bordered rows (total ~36 rows)
-    const targetFullPageRows = Math.max(36, sr - 1);
+    // v98.1: 1 page = 36 rows; when staff need 2+ pages, every page gets exactly 35 taller rows
+    const signFilled = sr - 1;
+    const signTwoPage = signFilled > 36;
+    const targetFullPageRows = signTwoPage ? Math.ceil(signFilled / 35) * 35 : 36;
     while ((sr - 1) < targetFullPageRows) {
       addSignRow('', '', '');
     }
+    try { const sp = document.querySelector('.jsb-sign-page'); if (sp) sp.classList.toggle('sign-two-page', signTwoPage); } catch (e) {}
     restoreJsbPermanentStateFromLocalStorage();
     autoFitJsbFormPage();
     autoFitJsbSignPage();
@@ -6341,8 +6372,12 @@
     }
     function ldrRows(list, upLabel) {
       var sorted = posSortByTime(list);
-      var dwn = Math.round(sorted.length * 0.3);
-      return sorted.map(function(p, i) { return { id: p.id, name: p.name, mid: (i < dwn ? 'DWN' : upLabel), time: p.time }; });
+      var dwnFix = (fixedMap.__dwn && typeof fixedMap.__dwn === 'object') ? fixedMap.__dwn : {};
+      var pinnedDwn = sorted.filter(function(p) { return !!dwnFix[p.id]; });
+      var rest = sorted.filter(function(p) { return !dwnFix[p.id]; });
+      var dwn = Math.max(0, Math.round(sorted.length * 0.3) - pinnedDwn.length);
+      var rows = pinnedDwn.map(function(p) { return { id: p.id, name: p.name, mid: 'DWN', time: p.time }; });
+      return rows.concat(rest.map(function(p, i) { return { id: p.id, name: p.name, mid: (i < dwn ? 'DWN' : upLabel), time: p.time }; }));
     }
     var pdaOnly = function(p) { return p.pda || ''; };
     var ttrOrPda = function(p) { return p.ttr || p.pda || ''; };
@@ -6435,6 +6470,7 @@
   function posSaveFixed(o) {
     try { localStorage.setItem('pk15_pos_fixed_sections', JSON.stringify(o)); } catch (e) {}
     try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (e) {}
+    try { if (typeof scheduleDriveConfigAutoPush === 'function') scheduleDriveConfigAutoPush(); } catch (e) {}
   }
   function posTogglePin(el) {
     var tr = el.closest('tr'); if (!tr) return;
@@ -6465,6 +6501,112 @@
       p.classList.toggle('on', !!id && fx[id] === tr.parentNode.id);
     });
   }
+
+  // ---- v98.1 Fixed staff lists (LineUp / Shifting drivers, Loader DWN) ----
+  var POS_FIX_LISTS = {
+    eo_pk15:  { sec: 'pos_eo_pk15',  title: 'Fix LineUp Driver PK15', dwn: false },
+    eo_esa:   { sec: 'pos_eo_esa',   title: 'Fix LineUp Driver ESA',  dwn: false },
+    shift:    { sec: 'pos_shift',    title: 'Fix Shifting Driver',    dwn: false },
+    dwn_pk15: { sec: 'pos_ldr_pk15', title: 'Fix Loader DWN PK15',    dwn: true },
+    dwn_esa:  { sec: 'pos_ldr_esa',  title: 'Fix Loader DWN ESA',     dwn: true }
+  };
+  function posFixIdsFor(key, fx) {
+    var cfg = POS_FIX_LISTS[key]; if (!cfg) return [];
+    fx = fx || posLoadFixed();
+    var dw = (fx.__dwn && typeof fx.__dwn === 'object') ? fx.__dwn : {};
+    return Object.keys(fx).filter(function(id) {
+      if (id === '__dwn' || fx[id] !== cfg.sec) return false;
+      return cfg.dwn ? !!dw[id] : !dw[id];
+    });
+  }
+  function posUpdateFixBtnCounts() {
+    var fx = posLoadFixed();
+    Array.prototype.forEach.call(document.querySelectorAll('.pos-fix-btn'), function(b) {
+      var c = b.querySelector('.pos-fix-count');
+      if (c) c.textContent = posFixIdsFor(b.getAttribute('data-fixkey'), fx).length;
+    });
+  }
+  function posFixNameLookup() {
+    var map = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#posSheet tbody tr'), function(tr) {
+      var i = tr.querySelector('td.c-id'), n = tr.querySelector('td.c-name');
+      var id = i ? i.innerText.trim().toUpperCase() : '';
+      if (id && n) map[id] = n.innerText.trim();
+    });
+    return map;
+  }
+  function posFixEsc(s) { return String(s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function openPosFixModal(key) {
+    var cfg = POS_FIX_LISTS[key]; if (!cfg) return;
+    var old = document.getElementById('posFixModal'); if (old) old.remove();
+    var names = posFixNameLookup();
+    var ids = posFixIdsFor(key);
+    var wrap = document.createElement('div');
+    wrap.id = 'posFixModal';
+    wrap.className = 'no-print';
+    wrap.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:5000; display:flex; align-items:center; justify-content:center;';
+    wrap.innerHTML =
+      '<div style="background:#fff; color:#0f172a; width:min(460px,94vw); max-height:88vh; overflow:auto; border-radius:8px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-size:13px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+          '<b style="font-size:15px;">📌 ' + posFixEsc(cfg.title) + '</b>' +
+          '<button type="button" id="posFixClose" style="background:#e2e8f0; padding:3px 9px;">✕</button>' +
+        '</div>' +
+        '<div style="font-size:11.5px; color:#475569; margin-bottom:8px;">Har line mein ek staff number likho (comma bhi chalega). Ye staff har shift mein <b>' + posFixEsc(cfg.title.replace(/^Fix /, '')) + '</b> mein hi lagega' + (cfg.dwn ? ' aur LOC hamesha <b>DWN</b> hoga' : '') + ' — agar us din roster mein ho.</div>' +
+        '<textarea id="posFixText" rows="8" style="width:100%; box-sizing:border-box; font-family:monospace; font-size:13px; padding:6px; border:1px solid #94a3b8; border-radius:5px;">' + posFixEsc(ids.join('\n')) + '</textarea>' +
+        '<div id="posFixPreview" style="margin-top:6px; font-size:11.5px; max-height:150px; overflow:auto;"></div>' +
+        '<div style="display:flex; gap:6px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap;">' +
+          '<button type="button" id="posFixCancel" style="background:#e2e8f0;">Cancel</button>' +
+          '<button type="button" id="posFixSave" style="background:#2563eb; color:#fff;">Save</button>' +
+          '<button type="button" id="posFixSaveShuffle" style="background:#059669; color:#fff;">Save + Reshuffle</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    var ta = document.getElementById('posFixText');
+    function parseIds() {
+      var seen = {};
+      return ta.value.split(/[\s,;]+/).map(function(x) { return x.trim().toUpperCase(); }).filter(function(x) {
+        if (!x || seen[x]) return false; seen[x] = 1; return true;
+      });
+    }
+    function preview() {
+      var list = parseIds();
+      document.getElementById('posFixPreview').innerHTML = list.length
+        ? list.map(function(id, i) { return (i + 1) + '. <b>' + posFixEsc(id) + '</b> — ' + (names[id] ? posFixEsc(names[id]) : '<span style="color:#94a3b8;">(aaj ke roster mein nahi)</span>'); }).join('<br>')
+        : '<span style="color:#94a3b8;">Koi staff fix nahi.</span>';
+    }
+    function close() { wrap.remove(); }
+    function save(reshuffle) {
+      var fx = posLoadFixed();
+      if (!fx.__dwn || typeof fx.__dwn !== 'object') fx.__dwn = {};
+      posFixIdsFor(key, fx).forEach(function(id) { delete fx[id]; delete fx.__dwn[id]; });
+      var list = parseIds();
+      list.forEach(function(id) {
+        fx[id] = cfg.sec;
+        if (cfg.dwn) fx.__dwn[id] = true; else delete fx.__dwn[id];
+      });
+      Object.keys(fx.__dwn).forEach(function(id) { if (!fx[id]) delete fx.__dwn[id]; });
+      if (!Object.keys(fx.__dwn).length) delete fx.__dwn;
+      posSaveFixed(fx);
+      close();
+      if (reshuffle && typeof reshufflePosSheet === 'function') { try { reshufflePosSheet(); } catch (e) { console.error(e); } }
+      try { posRefreshPins(); } catch (e) {}
+      posUpdateFixBtnCounts();
+      var st = document.getElementById('statusText');
+      if (st) st.innerText = '📌 ' + cfg.title + ': ' + list.length + ' staff saved' + (reshuffle ? ' + sheet reshuffled' : ' (agli reshuffle / nayi date par apply hoga)');
+    }
+    ta.addEventListener('input', preview);
+    document.getElementById('posFixClose').onclick = close;
+    document.getElementById('posFixCancel').onclick = close;
+    document.getElementById('posFixSave').onclick = function() { save(false); };
+    document.getElementById('posFixSaveShuffle').onclick = function() { save(true); };
+    wrap.addEventListener('click', function(e) { if (e.target === wrap) close(); });
+    preview();
+    ta.focus();
+  }
+  var _posRefreshPinsBase = posRefreshPins;
+  posRefreshPins = function() { _posRefreshPinsBase(); try { posUpdateFixBtnCounts(); } catch (e) {} };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', posUpdateFixBtnCounts); else setTimeout(posUpdateFixBtnCounts, 0);
+
 
   // ---- Move staff between sections ----
   var POS_TARGETS = [
@@ -9273,7 +9415,7 @@
     }
 
     if (Array.isArray(cfg.selectedAreas) && cfg.selectedAreas.length > 0) {
-      selectedAreas = cfg.selectedAreas;
+      selectedAreas = Array.from(new Set([...DEFAULT_AREAS, ...cfg.selectedAreas]));
       try { localStorage.setItem('pk15_selected_areas', JSON.stringify(selectedAreas)); } catch (e) {}
       const btnAreas = document.getElementById('btnFilterAreas');
       if (btnAreas) btnAreas.innerText = '⚙️ Filter Areas (' + selectedAreas.length + ')';
