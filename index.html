@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CMT Daily Shift Allocation Generator (v98 - Positional Cargo Team Layout)</title>
 <!-- SheetJS (XLSX) CDN with fallback -->
+<script>
+  /* PK15: one-time copy of old shared 'cmt_' browser settings into separate 'pk15_' keys */
+  (function() {
+    try {
+      if (localStorage.getItem('pk15_storage_migrated_v1')) return;
+      var oldKeys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('cmt' + '_') === 0 && k !== 'cmt' + '_drive_config_sync_meta_v1') oldKeys.push(k);
+      }
+      oldKeys.forEach(function(k) {
+        var nk = 'pk15_' + k.slice(4);
+        if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+      });
+      localStorage.setItem('pk15_storage_migrated_v1', '1');
+    } catch (e) {}
+  })();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
   if (typeof XLSX === 'undefined') {
@@ -1445,7 +1463,7 @@
       <button type="button" class="btn-secondary" style="background:#b45309;" onclick="openPageLayoutModal()">📐 Page Layout</button>
       <button type="button" class="btn-success" style="background:#0d9488;" onclick="exportToExcel()" title="Export Allocation Sheet only to Excel">📊 Export Allocation (Excel)</button>
       <button type="button" class="btn-success" style="background:#1d4ed8;" onclick="exportJsbToWord()" title="Export Job Safety Briefing & Signature Sheet in exact MS Word format">📄 Export JSB (Word)</button>
-      <button type="button" class="btn-secondary" style="background:#0f766e;" id="btnSyncDriveConfig" onclick="manualSyncDriveConfigNow()" title="Auto-Sync Page Setup, Typography, JSB Text, Fixed CTO IDs & PDA List with Google Drive (cmt_app_config.json)">☁️ Sync Config</button>
+      <button type="button" class="btn-secondary" style="background:#0f766e;" id="btnSyncDriveConfig" onclick="manualSyncDriveConfigNow()" title="Auto-Sync Page Setup, Typography, JSB Text, Fixed CTO IDs & PDA List with Google Drive (pk15_app_config.json)">☁️ Sync Config</button>
       <button type="button" class="btn-success" onclick="printSinglePageA4()">🖨️ Print / Save PDF</button>
     </div>
   </div>
@@ -2182,36 +2200,36 @@
   let isApplyingSavedState = false;
 
   try {
-    staffSectionPrefsByShift = JSON.parse(localStorage.getItem('cmt_staff_prefs_by_shift') || '{}');
-    staffManualFieldsByShift = JSON.parse(localStorage.getItem('cmt_staff_manual_fields_by_shift') || '{}');
-    shiftSavedEdits = JSON.parse(localStorage.getItem('cmt_shift_saved_edits') || '{}');
-    const savedAreas = JSON.parse(localStorage.getItem('cmt_selected_areas') || 'null');
-    if (!localStorage.getItem('cmt_v97_6_default_areas_migrated')) {
+    staffSectionPrefsByShift = JSON.parse(localStorage.getItem('pk15_staff_prefs_by_shift') || '{}');
+    staffManualFieldsByShift = JSON.parse(localStorage.getItem('pk15_staff_manual_fields_by_shift') || '{}');
+    shiftSavedEdits = JSON.parse(localStorage.getItem('pk15_shift_saved_edits') || '{}');
+    const savedAreas = JSON.parse(localStorage.getItem('pk15_selected_areas') || 'null');
+    if (!localStorage.getItem('pk15_v97_6_default_areas_migrated')) {
       selectedAreas = [...DEFAULT_AREAS];
-      localStorage.setItem('cmt_selected_areas', JSON.stringify(selectedAreas));
-      localStorage.setItem('cmt_v97_6_default_areas_migrated', '1');
+      localStorage.setItem('pk15_selected_areas', JSON.stringify(selectedAreas));
+      localStorage.setItem('pk15_v97_6_default_areas_migrated', '1');
     } else if (Array.isArray(savedAreas) && savedAreas.length > 0) {
       selectedAreas = savedAreas;
     }
-    const savedFixedCto = JSON.parse(localStorage.getItem('cmt_fixed_cto_ids') || 'null');
+    const savedFixedCto = JSON.parse(localStorage.getItem('pk15_fixed_cto_ids') || 'null');
     if (Array.isArray(savedFixedCto)) {
       fixedCtoIds = savedFixedCto.map(function(x) { return String(x).trim().toUpperCase(); });
-      if (!localStorage.getItem('cmt_v65_cto_ldr_seeded')) {
+      if (!localStorage.getItem('pk15_v65_cto_ldr_seeded')) {
         ['C63889', 'C16291', 'C16390', 'C28225', '975064'].forEach(function(id) {
           if (!fixedCtoIds.includes(id)) fixedCtoIds.push(id);
         });
-        localStorage.setItem('cmt_fixed_cto_ids', JSON.stringify(fixedCtoIds));
-        localStorage.setItem('cmt_v65_cto_ldr_seeded', '1');
+        localStorage.setItem('pk15_fixed_cto_ids', JSON.stringify(fixedCtoIds));
+        localStorage.setItem('pk15_v65_cto_ldr_seeded', '1');
       }
     }
-    const savedShuffleFlag = localStorage.getItem('cmt_enable_cycle_shuffle');
+    const savedShuffleFlag = localStorage.getItem('pk15_enable_cycle_shuffle');
     if (savedShuffleFlag !== null) {
       enableCycleShuffle = (savedShuffleFlag === 'true');
     }
-    cycleHistoryByEmp = JSON.parse(localStorage.getItem('cmt_cycle_history_by_emp') || '{}');
+    cycleHistoryByEmp = JSON.parse(localStorage.getItem('pk15_cycle_history_by_emp') || '{}');
 
-    const mTopic = localStorage.getItem('cmt_jsb_monthly_topic');
-    const wTopic = localStorage.getItem('cmt_jsb_weekly_topic');
+    const mTopic = localStorage.getItem('pk15_jsb_monthly_topic');
+    const wTopic = localStorage.getItem('pk15_jsb_weekly_topic');
     if (mTopic !== null) savedMonthlyTopic = mTopic;
     if (wTopic !== null) savedWeeklyTopic = wTopic;
   } catch (err) {
@@ -2220,9 +2238,9 @@
 
   function saveCycleRulesStorage() {
     try {
-      localStorage.setItem('cmt_fixed_cto_ids', JSON.stringify(fixedCtoIds));
-      localStorage.setItem('cmt_enable_cycle_shuffle', String(enableCycleShuffle));
-      localStorage.setItem('cmt_cycle_history_by_emp', JSON.stringify(cycleHistoryByEmp));
+      localStorage.setItem('pk15_fixed_cto_ids', JSON.stringify(fixedCtoIds));
+      localStorage.setItem('pk15_enable_cycle_shuffle', String(enableCycleShuffle));
+      localStorage.setItem('pk15_cycle_history_by_emp', JSON.stringify(cycleHistoryByEmp));
       scheduleDriveConfigAutoPush();
     } catch (e) {}
   }
@@ -2660,8 +2678,8 @@
 
   function savePrefsStorage() {
     try {
-      localStorage.setItem('cmt_staff_prefs_by_shift', JSON.stringify(staffSectionPrefsByShift));
-      localStorage.setItem('cmt_staff_manual_fields_by_shift', JSON.stringify(staffManualFieldsByShift));
+      localStorage.setItem('pk15_staff_prefs_by_shift', JSON.stringify(staffSectionPrefsByShift));
+      localStorage.setItem('pk15_staff_manual_fields_by_shift', JSON.stringify(staffManualFieldsByShift));
     } catch (e) {}
   }
 
@@ -2801,7 +2819,7 @@
       if (keys.length > 40) {
         delete shiftSavedEdits[keys[0]];
       }
-      localStorage.setItem('cmt_shift_saved_edits', JSON.stringify(shiftSavedEdits));
+      localStorage.setItem('pk15_shift_saved_edits', JSON.stringify(shiftSavedEdits));
     } catch (e) {}
   }
 
@@ -3208,7 +3226,7 @@
     try { posClearState(); } catch (e) {}
     savePrefsStorage();
     try {
-      localStorage.setItem('cmt_shift_saved_edits', JSON.stringify(shiftSavedEdits));
+      localStorage.setItem('pk15_shift_saved_edits', JSON.stringify(shiftSavedEdits));
     } catch (e) {}
     generateSheet();
     document.getElementById('statusText').innerText = 'Reset complete: Previous edits for this Date and Shift have been cleared and regenerated fresh from the roster.';
@@ -3222,7 +3240,7 @@
   }
 
   // ======================== PERMANENT JSB STORAGE & ROSTER RESTORE PROTECTION ========================
-  const JSB_PERMANENT_KEY = 'cmt_jsb_permanent_fields_v1';
+  const JSB_PERMANENT_KEY = 'pk15_jsb_permanent_fields_v1';
   let jsbPermanentState = {
     area: null,
     monthlyTopic: null,
@@ -3241,13 +3259,13 @@
     if (rawJsbPerm && typeof rawJsbPerm === 'object') {
       jsbPermanentState = Object.assign(jsbPermanentState, rawJsbPerm);
     }
-    if (!localStorage.getItem('cmt_v97_jsb_points_migrated')) {
+    if (!localStorage.getItem('pk15_v97_jsb_points_migrated')) {
       savedWeeklyTopic = DEFAULT_WEEKLY_TOPIC;
       jsbPermanentState.weeklyTopic = DEFAULT_WEEKLY_TOPIC;
       jsbPermanentState.touchPointsBulletsHtml = null;
-      localStorage.setItem('cmt_jsb_weekly_topic', DEFAULT_WEEKLY_TOPIC);
+      localStorage.setItem('pk15_jsb_weekly_topic', DEFAULT_WEEKLY_TOPIC);
       localStorage.setItem(JSB_PERMANENT_KEY, JSON.stringify(jsbPermanentState));
-      localStorage.setItem('cmt_v97_jsb_points_migrated', '1');
+      localStorage.setItem('pk15_v97_jsb_points_migrated', '1');
     }
   } catch (e) {}
 
@@ -3285,10 +3303,10 @@
       localStorage.setItem(JSB_PERMANENT_KEY, JSON.stringify(jsbPermanentState));
       scheduleDriveConfigAutoPush();
       if (jsbPermanentState.monthlyTopic !== null) {
-        localStorage.setItem('cmt_jsb_monthly_topic', jsbPermanentState.monthlyTopic);
+        localStorage.setItem('pk15_jsb_monthly_topic', jsbPermanentState.monthlyTopic);
       }
       if (jsbPermanentState.weeklyTopic !== null) {
-        localStorage.setItem('cmt_jsb_weekly_topic', jsbPermanentState.weeklyTopic);
+        localStorage.setItem('pk15_jsb_weekly_topic', jsbPermanentState.weeklyTopic);
       }
     } catch (e) {}
   }
@@ -3371,7 +3389,7 @@
 
 
   // ======================== PERSISTENT ROSTER FILE & SESSION STATE ========================
-  const ROSTER_DB_NAME = 'CMT_Roster_Storage_DB';
+  const ROSTER_DB_NAME = 'PK15_Roster_Storage_DB';
   const ROSTER_STORE_NAME = 'roster_files';
   let isRestoringRosterFromStorage = false;
   let userManuallyChangedDateOrShift = false;
@@ -3379,7 +3397,7 @@
   // Session-based persistence (sessionStorage):
   // - First time tab opens -> defaults to current live date & shift (05:00-17:00 Morning / 17:00-05:00 Night)
   // - While working in the same browser tab/session -> refreshing page restores exact working file, sheet, date & shift!
-  const ACTIVE_TAB_SESSION_KEY = 'cmt_tab_active_working_session_v1';
+  const ACTIVE_TAB_SESSION_KEY = 'pk15_tab_active_working_session_v1';
   let tabSessionState = null;
   try {
     const rawTabSess = sessionStorage.getItem(ACTIVE_TAB_SESSION_KEY);
@@ -3430,7 +3448,7 @@
   };
 
   try {
-    const rawSess = JSON.parse(localStorage.getItem('cmt_last_active_session') || 'null');
+    const rawSess = JSON.parse(localStorage.getItem('pk15_last_active_session') || 'null');
     if (rawSess && typeof rawSess === 'object') {
       savedLastSession = Object.assign(savedLastSession, rawSess);
     }
@@ -3457,7 +3475,7 @@
     }, overrides || {});
 
     try {
-      localStorage.setItem('cmt_last_active_session', JSON.stringify(savedLastSession));
+      localStorage.setItem('pk15_last_active_session', JSON.stringify(savedLastSession));
     } catch (e) {}
 
     if (!isRestoringRosterFromStorage) {
@@ -5553,7 +5571,7 @@
     // Fallback if row wasn't in DOM yet
     if (key) {
       delete shiftSavedEdits[key];
-      try { localStorage.setItem('cmt_shift_saved_edits', JSON.stringify(shiftSavedEdits)); } catch (e) {}
+      try { localStorage.setItem('pk15_shift_saved_edits', JSON.stringify(shiftSavedEdits)); } catch (e) {}
     }
     generateSheet();
     syncManualFieldsFromDom();
@@ -5807,7 +5825,7 @@
     selectedAreas = Array.from(checks).map(function(c) { return c.value; });
     document.getElementById('btnFilterAreas').innerText = '⚙️ Filter Areas (' + selectedAreas.length + ')';
     try {
-      localStorage.setItem('cmt_selected_areas', JSON.stringify(selectedAreas));
+      localStorage.setItem('pk15_selected_areas', JSON.stringify(selectedAreas));
       scheduleDriveConfigAutoPush();
     } catch (e) {}
     document.getElementById('areaModal').style.display = 'none';
@@ -5819,7 +5837,7 @@
     const btnAreas = document.getElementById('btnFilterAreas');
     if (btnAreas) btnAreas.innerText = '⚙️ Filter Areas (' + selectedAreas.length + ')';
     try {
-      localStorage.setItem('cmt_selected_areas', JSON.stringify(selectedAreas));
+      localStorage.setItem('pk15_selected_areas', JSON.stringify(selectedAreas));
       scheduleDriveConfigAutoPush();
     } catch (e) {}
     openAreaModal();
@@ -6412,10 +6430,10 @@
 
   // ---- v98: fixed (pinned) section per staff — remembered for every future shift ----
   function posLoadFixed() {
-    try { var o = JSON.parse(localStorage.getItem('cmt_pos_fixed_sections') || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    try { var o = JSON.parse(localStorage.getItem('pk15_pos_fixed_sections') || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
   }
   function posSaveFixed(o) {
-    try { localStorage.setItem('cmt_pos_fixed_sections', JSON.stringify(o)); } catch (e) {}
+    try { localStorage.setItem('pk15_pos_fixed_sections', JSON.stringify(o)); } catch (e) {}
     try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (e) {}
   }
   function posTogglePin(el) {
@@ -6550,7 +6568,7 @@
 
   // ---- v98: remember the Positional sheet edits per Date + Shift (survives page refresh) ----
   var posSaveTimer = null;
-  var POS_STATE_PREFIX = 'cmt_pos_state_';
+  var POS_STATE_PREFIX = 'pk15_pos_state_';
   function posStateKey() {
     var k = '';
     try { k = getCurrentDateShiftKey(); } catch (e) {}
@@ -6571,10 +6589,10 @@
     try {
       localStorage.setItem(key, JSON.stringify({ t: t, title: title ? title.innerText : '', at: Date.now() }));
       // keep only the most recent 40 saved sheets
-      var idx = JSON.parse(localStorage.getItem('cmt_pos_state_index') || '[]').filter(function(x) { return x !== key; });
+      var idx = JSON.parse(localStorage.getItem('pk15_pos_state_index') || '[]').filter(function(x) { return x !== key; });
       idx.push(key);
       while (idx.length > 40) { localStorage.removeItem(idx.shift()); }
-      localStorage.setItem('cmt_pos_state_index', JSON.stringify(idx));
+      localStorage.setItem('pk15_pos_state_index', JSON.stringify(idx));
     } catch (e) { console.warn('posSaveState failed', e); }
   }
   function posLoadState() {
@@ -6584,8 +6602,8 @@
     try {
       var key = posStateKey();
       localStorage.removeItem(key);
-      var idx = JSON.parse(localStorage.getItem('cmt_pos_state_index') || '[]').filter(function(x) { return x !== key; });
-      localStorage.setItem('cmt_pos_state_index', JSON.stringify(idx));
+      var idx = JSON.parse(localStorage.getItem('pk15_pos_state_index') || '[]').filter(function(x) { return x !== key; });
+      localStorage.setItem('pk15_pos_state_index', JSON.stringify(idx));
     } catch (e) {}
   }
   document.addEventListener('input', function(e) {
@@ -6789,7 +6807,7 @@
   };
 
   try {
-    const savedPl = JSON.parse(localStorage.getItem('cmt_page_layout_cfg') || 'null');
+    const savedPl = JSON.parse(localStorage.getItem('pk15_page_layout_cfg') || 'null');
     if (savedPl && typeof savedPl === 'object') {
       pageLayoutConfig = Object.assign(pageLayoutConfig, savedPl);
     }
@@ -7003,7 +7021,7 @@
       boldComp: document.getElementById('plBoldComp').checked
     };
     try {
-      localStorage.setItem('cmt_page_layout_cfg', JSON.stringify(pageLayoutConfig));
+      localStorage.setItem('pk15_page_layout_cfg', JSON.stringify(pageLayoutConfig));
       scheduleDriveConfigAutoPush();
     } catch (e) {}
     applyPageLayoutToCss();
@@ -7481,13 +7499,13 @@
   let activePdaDropdownIdx = -1;
 
   try {
-    const savedPdaDir = JSON.parse(localStorage.getItem('cmt_pda_directory') || 'null');
+    const savedPdaDir = JSON.parse(localStorage.getItem('pk15_pda_directory') || 'null');
     if (Array.isArray(savedPdaDir) && savedPdaDir.length > 0) {
       pdaDirectory = savedPdaDir;
     }
-    const savedShowPhone = localStorage.getItem('cmt_show_pda_phone');
+    const savedShowPhone = localStorage.getItem('pk15_show_pda_phone');
     if (savedShowPhone !== null) showPdaPhoneOption = (savedShowPhone === 'true');
-    const savedShowStandby = localStorage.getItem('cmt_show_pda_standby');
+    const savedShowStandby = localStorage.getItem('pk15_show_pda_standby');
     if (savedShowStandby !== null) showPdaStandbyOption = (savedShowStandby === 'true');
   } catch (e) {}
 
@@ -7592,7 +7610,7 @@
     const chk = document.getElementById('chkShowPdaPhone');
     showPdaPhoneOption = chk ? chk.checked : true;
     document.body.classList.toggle('hide-pda-phone', !showPdaPhoneOption);
-    try { localStorage.setItem('cmt_show_pda_phone', String(showPdaPhoneOption));
+    try { localStorage.setItem('pk15_show_pda_phone', String(showPdaPhoneOption));
     scheduleDriveConfigAutoPush(); } catch (e) {}
     ensureDeleteButtonsOnAllRows();
     applyAaRowStyling();
@@ -7669,7 +7687,7 @@
   function togglePdaStandbyDisplay() {
     const chk = document.getElementById('chkShowPdaStandby');
     showPdaStandbyOption = chk ? chk.checked : true;
-    try { localStorage.setItem('cmt_show_pda_standby', String(showPdaStandbyOption));
+    try { localStorage.setItem('pk15_show_pda_standby', String(showPdaStandbyOption));
     scheduleDriveConfigAutoPush(); } catch (e) {}
     applyAaRowStyling();
     applyTypographySettings();
@@ -7687,7 +7705,7 @@
 
   function resetDefaultPdaDirectory() {
     pdaDirectory = JSON.parse(JSON.stringify(DEFAULT_PDA_DIRECTORY));
-    try { localStorage.setItem('cmt_pda_directory', JSON.stringify(pdaDirectory));
+    try { localStorage.setItem('pk15_pda_directory', JSON.stringify(pdaDirectory));
       scheduleDriveConfigAutoPush(); } catch (e) {}
     openPdaDirectoryModal();
     updatePdaStandbyFooter();
@@ -7706,7 +7724,7 @@
     });
     if (updated.length > 0) {
       pdaDirectory = updated;
-      try { localStorage.setItem('cmt_pda_directory', JSON.stringify(pdaDirectory)); } catch (e) {}
+      try { localStorage.setItem('pk15_pda_directory', JSON.stringify(pdaDirectory)); } catch (e) {}
     }
     document.getElementById('pdaDirectoryModal').style.display = 'none';
     // Refresh phone labels on existing cells & standby list
@@ -8700,7 +8718,7 @@
 
   function getLastLiveFetchTimestamp() {
     try {
-      const val = parseInt(localStorage.getItem('cmt_live_roster_last_fetched_ms') || '0', 10);
+      const val = parseInt(localStorage.getItem('pk15_live_roster_last_fetched_ms') || '0', 10);
       return isNaN(val) ? 0 : val;
     } catch (e) {
       return 0;
@@ -8709,7 +8727,7 @@
 
   function setLastLiveFetchTimestamp(ms) {
     try {
-      localStorage.setItem('cmt_live_roster_last_fetched_ms', String(ms || Date.now()));
+      localStorage.setItem('pk15_live_roster_last_fetched_ms', String(ms || Date.now()));
     } catch (e) {}
   }
 
@@ -8731,14 +8749,14 @@
   function saveAvailableLiveFilesList(list) {
     try {
       if (Array.isArray(list) && list.length > 0) {
-        localStorage.setItem('cmt_live_available_files', JSON.stringify(list));
+        localStorage.setItem('pk15_live_available_files', JSON.stringify(list));
       }
     } catch (e) {}
   }
 
   function restoreAvailableLiveFilesDropdown(selectedName) {
     try {
-      const list = JSON.parse(localStorage.getItem('cmt_live_available_files') || '[]');
+      const list = JSON.parse(localStorage.getItem('pk15_live_available_files') || '[]');
       const liveFileSel = document.getElementById('liveFileSelect');
       if (liveFileSel && Array.isArray(list) && list.length > 0) {
         liveFileSel.innerHTML = '';
@@ -9154,8 +9172,8 @@
   }
 
 
-  // ======================== GOOGLE DRIVE JSON AUTO-SYNC (cmt_app_config.json) ========================
-  const DRIVE_CONFIG_STORAGE_META_KEY = 'cmt_drive_config_sync_meta_v1';
+  // ======================== GOOGLE DRIVE JSON AUTO-SYNC (pk15_app_config.json) ========================
+  const DRIVE_CONFIG_STORAGE_META_KEY = 'pk15_drive_config_sync_meta_v1';
   let driveConfigSyncTimer = null;
   let isSyncingDriveConfig = false;
   let lastSyncedConfigHash = '';
@@ -9163,7 +9181,7 @@
   function buildAppConfigSnapshot() {
     return {
       schemaVersion: 1,
-      configFileName: 'cmt_app_config.json',
+      configFileName: 'pk15_app_config.json',
       updatedAt: new Date().toISOString(),
       pageLayoutConfig: pageLayoutConfig,
       jsbPermanentState: (function() {
@@ -9196,7 +9214,7 @@
       try {
         const remoteFx = JSON.stringify(cfg.posFixedSections);
         if (remoteFx !== JSON.stringify(posLoadFixed())) {
-          localStorage.setItem('cmt_pos_fixed_sections', remoteFx);
+          localStorage.setItem('pk15_pos_fixed_sections', remoteFx);
           changed = true;
         }
       } catch (e) {}
@@ -9204,7 +9222,7 @@
 
     if (cfg.pageLayoutConfig && typeof cfg.pageLayoutConfig === 'object') {
       pageLayoutConfig = Object.assign({}, pageLayoutConfig, cfg.pageLayoutConfig);
-      try { localStorage.setItem('cmt_page_layout_cfg', JSON.stringify(pageLayoutConfig)); } catch (e) {}
+      try { localStorage.setItem('pk15_page_layout_cfg', JSON.stringify(pageLayoutConfig)); } catch (e) {}
       applyPageLayoutToCss();
     applyToolbarVisibility();
       applyTypographySettings();
@@ -9246,9 +9264,9 @@
         if (chkSb) chkSb.checked = showPdaStandbyOption;
       }
       try {
-        localStorage.setItem('cmt_pda_directory', JSON.stringify(pdaDirectory));
-        localStorage.setItem('cmt_show_pda_phone', String(showPdaPhoneOption));
-        localStorage.setItem('cmt_show_pda_standby', String(showPdaStandbyOption));
+        localStorage.setItem('pk15_pda_directory', JSON.stringify(pdaDirectory));
+        localStorage.setItem('pk15_show_pda_phone', String(showPdaPhoneOption));
+        localStorage.setItem('pk15_show_pda_standby', String(showPdaStandbyOption));
       } catch (e) {}
       updatePdaStandbyFooter();
       changed = true;
@@ -9256,7 +9274,7 @@
 
     if (Array.isArray(cfg.selectedAreas) && cfg.selectedAreas.length > 0) {
       selectedAreas = cfg.selectedAreas;
-      try { localStorage.setItem('cmt_selected_areas', JSON.stringify(selectedAreas)); } catch (e) {}
+      try { localStorage.setItem('pk15_selected_areas', JSON.stringify(selectedAreas)); } catch (e) {}
       const btnAreas = document.getElementById('btnFilterAreas');
       if (btnAreas) btnAreas.innerText = '⚙️ Filter Areas (' + selectedAreas.length + ')';
       changed = true;
@@ -9278,7 +9296,7 @@
     }
     try {
       const sep = LIVE_ROSTER_SCRIPT_URL.includes('?') ? '&' : '?';
-      const url = LIVE_ROSTER_SCRIPT_URL + sep + 'action=getConfig&fileName=cmt_app_config.json&_t=' + Date.now();
+      const url = LIVE_ROSTER_SCRIPT_URL + sep + 'action=getConfig&fileName=pk15_app_config.json&_t=' + Date.now();
       const resp = await fetch(url, { redirect: 'follow', cache: 'no-store' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
@@ -9306,7 +9324,7 @@
         }
         return true;
       } else {
-        // cmt_app_config.json doesn't exist in Drive yet -> push initial snapshot so it gets created automatically
+        // pk15_app_config.json doesn't exist in Drive yet -> push initial snapshot so it gets created automatically
         await pushDriveConfigToGoogleDrive(true);
         return true;
       }
@@ -9329,7 +9347,7 @@
       if (silent && currentHash === lastSyncedConfigHash) return true;
 
       const sep = LIVE_ROSTER_SCRIPT_URL.includes('?') ? '&' : '?';
-      const url = LIVE_ROSTER_SCRIPT_URL + sep + 'action=saveConfig&fileName=cmt_app_config.json';
+      const url = LIVE_ROSTER_SCRIPT_URL + sep + 'action=saveConfig&fileName=pk15_app_config.json';
 
       const resp = await fetch(url, {
         method: 'POST',
@@ -9337,7 +9355,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'saveConfig',
-          fileName: 'cmt_app_config.json',
+          fileName: 'pk15_app_config.json',
           config: snapshot
         })
       });
@@ -9365,13 +9383,13 @@
 
   async function manualSyncDriveConfigNow() {
     const st = document.getElementById('statusText');
-    if (st) st.innerText = '☁️ Syncing App Config (cmt_app_config.json) with Google Drive...';
+    if (st) st.innerText = '☁️ Syncing App Config (pk15_app_config.json) with Google Drive...';
     const pushed = await pushDriveConfigToGoogleDrive(false);
     const pulled = await pullDriveConfigFromGoogleDrive(false);
     if (st) {
       st.style.color = (pushed || pulled) ? '#0f766e' : '#b45309';
       st.innerText = (pushed || pulled)
-        ? '✅ Google Drive Config (cmt_app_config.json) Synced! (Page Layout, Typography, JSB Text, Fixed CTO & PDA List)'
+        ? '✅ Google Drive Config (pk15_app_config.json) Synced! (Page Layout, Typography, JSB Text, Fixed CTO & PDA List)'
         : '⚠️ Local Config Saved (Deploy updated Apps Script code to enable Drive JSON sync)';
     }
   }
@@ -9509,7 +9527,7 @@ function applySyncedSafetyTopics(data, forceOverwrite) {
     const mInput = document.getElementById("inputMonthlyTopic");
     if (mEl) mEl.innerText = newMonthly;
     if (mInput) mInput.value = newMonthly;
-    try { localStorage.setItem("cmt_jsb_monthly_topic", newMonthly); } catch (e) {}
+    try { localStorage.setItem("pk15_jsb_monthly_topic", newMonthly); } catch (e) {}
   }
 
   if (newWeekly) {
@@ -9519,7 +9537,7 @@ function applySyncedSafetyTopics(data, forceOverwrite) {
     const wInput = document.getElementById("inputWeeklyTopic");
     if (wEl) wEl.innerText = newWeekly;
     if (wInput) wInput.value = newWeekly;
-    try { localStorage.setItem("cmt_jsb_weekly_topic", newWeekly); } catch (e) {}
+    try { localStorage.setItem("pk15_jsb_weekly_topic", newWeekly); } catch (e) {}
   }
 
   try {
