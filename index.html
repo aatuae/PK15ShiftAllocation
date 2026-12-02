@@ -6446,7 +6446,7 @@
     var tb = tr.parentNode;
     var a = tr.querySelector('td.c-id'), b = tr.querySelector('td.c-name');
     var filled = (a && a.innerText.trim()) || (b && b.innerText.trim());
-    if (filled && !confirm('Is row ko delete karna hai?\n' + (a ? a.innerText.trim() : '') + ' ' + (b ? b.innerText.trim() : ''))) return;
+    if (filled && !confirm('Delete this row?\n' + (a ? a.innerText.trim() : '') + ' ' + (b ? b.innerText.trim() : ''))) return;
     tr.remove();
     posRenumber(tb);
     posFit();
@@ -6477,17 +6477,17 @@
     var tb = tr.parentNode;
     var idc = tr.querySelector('td.c-id');
     var id = idc ? idc.innerText.trim() : '';
-    if (!id) { alert('Pehle staff number / name select karo, phir pin karo.'); return; }
+    if (!id) { alert('Select a staff number / name first, then pin.'); return; }
     var fx = posLoadFixed();
     var st = document.getElementById('statusText');
     var nm = tr.querySelector('td.c-name') ? tr.querySelector('td.c-name').innerText.trim() : id;
     var sec = POS_TARGETS.filter(function(t) { return t.id === tb.id; })[0];
     if (fx[id] === tb.id) {
       delete fx[id];
-      if (st) st.innerText = '📌 ' + nm + ' unpinned — ab random allocate hoga';
+      if (st) st.innerText = '📌 ' + nm + ' unpinned — will be allocated randomly again';
     } else {
       fx[id] = tb.id;
-      if (st) st.innerText = '📌 ' + nm + ' fixed in ' + (sec ? sec.label : tb.id) + ' — har shift mein yahin aayega';
+      if (st) st.innerText = '📌 ' + nm + ' fixed in ' + (sec ? sec.label : tb.id) + ' — will be placed here in every shift';
     }
     posSaveFixed(fx);
     posRefreshPins();
@@ -6551,7 +6551,7 @@
           '<b style="font-size:15px;">📌 ' + posFixEsc(cfg.title) + '</b>' +
           '<button type="button" id="posFixClose" style="background:#e2e8f0; padding:3px 9px;">✕</button>' +
         '</div>' +
-        '<div style="font-size:11.5px; color:#475569; margin-bottom:8px;">Har line mein ek staff number likho (comma bhi chalega). Ye staff har shift mein <b>' + posFixEsc(cfg.title.replace(/^Fix /, '')) + '</b> mein hi lagega' + (cfg.dwn ? ' aur LOC hamesha <b>DWN</b> hoga' : '') + ' — agar us din roster mein ho.</div>' +
+        '<div style="font-size:11.5px; color:#475569; margin-bottom:8px;">Enter one staff number per line (commas also work). These staff will always be placed in <b>' + posFixEsc(cfg.title.replace(/^Fix /, '')) + '</b>' + (cfg.dwn ? ' and their LOC will always be <b>DWN</b>' : '') + ' — if they are on the roster that day.</div>' +
         '<textarea id="posFixText" rows="8" style="width:100%; box-sizing:border-box; font-family:monospace; font-size:13px; padding:6px; border:1px solid #94a3b8; border-radius:5px;">' + posFixEsc(ids.join('\n')) + '</textarea>' +
         '<div id="posFixPreview" style="margin-top:6px; font-size:11.5px; max-height:150px; overflow:auto;"></div>' +
         '<div style="display:flex; gap:6px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap;">' +
@@ -6571,8 +6571,8 @@
     function preview() {
       var list = parseIds();
       document.getElementById('posFixPreview').innerHTML = list.length
-        ? list.map(function(id, i) { return (i + 1) + '. <b>' + posFixEsc(id) + '</b> — ' + (names[id] ? posFixEsc(names[id]) : '<span style="color:#94a3b8;">(aaj ke roster mein nahi)</span>'); }).join('<br>')
-        : '<span style="color:#94a3b8;">Koi staff fix nahi.</span>';
+        ? list.map(function(id, i) { return (i + 1) + '. <b>' + posFixEsc(id) + '</b> — ' + (names[id] ? posFixEsc(names[id]) : '<span style="color:#94a3b8;">(not in today\'s roster)</span>'); }).join('<br>')
+        : '<span style="color:#94a3b8;">No staff fixed.</span>';
     }
     function close() { wrap.remove(); }
     function save(reshuffle) {
@@ -6592,7 +6592,7 @@
       try { posRefreshPins(); } catch (e) {}
       posUpdateFixBtnCounts();
       var st = document.getElementById('statusText');
-      if (st) st.innerText = '📌 ' + cfg.title + ': ' + list.length + ' staff saved' + (reshuffle ? ' + sheet reshuffled' : ' (agli reshuffle / nayi date par apply hoga)');
+      if (st) st.innerText = '📌 ' + cfg.title + ': ' + list.length + ' staff saved' + (reshuffle ? ' + sheet reshuffled' : ' (will apply on the next reshuffle / new date)');
     }
     ta.addEventListener('input', preview);
     document.getElementById('posFixClose').onclick = close;
@@ -7028,7 +7028,7 @@
   function execRichCmd(cmd, val) {
     const targetEl = ensureEditableFocusForToolbar();
     if (!targetEl) {
-      alert('Pehle sheet ya JSB ke kisi editable box/cell par click karein.');
+      alert('Click an editable box/cell in the sheet or JSB first.');
       return;
     }
     try {
@@ -7049,7 +7049,7 @@
     if (!pxSize) return;
     const targetEl = ensureEditableFocusForToolbar();
     if (!targetEl) {
-      alert('Pehle sheet ya JSB ke kisi editable box/cell par click karein.');
+      alert('Click an editable box/cell in the sheet or JSB first.');
       document.getElementById('rtbFontSize').value = '';
       return;
     }
@@ -7190,7 +7190,7 @@
     // v98: exports the Positional Cargo Team sheet exactly as shown (two column blocks side by side, same sections, same order)
     const sheet = document.getElementById('posSheet');
     if (!sheet || !sheet.querySelector('.pos-cols')) {
-      alert('Pehle Generate Sheet karo, phir export karo.');
+      alert('Generate the sheet first, then export.');
       return;
     }
     const titleTxt = (document.getElementById('posTitle') ? document.getElementById('posTitle').innerText : 'ALLOCATION FOR POSITIONAL CARGO TEAM').replace(/\s+/g, ' ').trim();
